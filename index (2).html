@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>zapret-discord-youtube — DPI Bypass для Windows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a0f;
+  --bg2: #0b1017;
+  --bg3: #101820;
+  --accent: #00e5ff;
+  --accent2: #ff3d71;
+  --accent3: #7b61ff;
+  --green: #00ff88;
+  --text: #c8d8e8;
+  --text-dim: #5a7a90;
+  --border: rgba(0,229,255,0.12);
+  --glow: 0 0 30px rgba(0,229,255,0.25);
+  --glow-sm: 0 0 12px rgba(0,229,255,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── GRID BG ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(6,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--accent);
+  text-shadow: 0 0 20px var(--accent);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.nav-logo span { color: var(--accent2); }
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--accent); }
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 8px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: var(--glow);
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 120px 48px 80px;
+  z-index: 1;
+}
+
+.hero-orb {
+  position: absolute;
+  top: 10%;
+  right: -5%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, rgba(123,97,255,0.04) 40%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 8s ease-in-out infinite;
+}
+
+.hero-orb2 {
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255,61,113,0.06) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 12s ease-in-out infinite reverse;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-30px); }
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,229,255,0.06);
+  border: 1px solid rgba(0,229,255,0.2);
+  padding: 6px 14px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 28px;
+  animation: fadeUp 0.8s ease both;
+}
+
+.hero-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.hero-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(36px, 6vw, 80px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 12px;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+
+.hero-title .line1 { color: #fff; }
+.hero-title .line2 {
+  color: var(--accent);
+  text-shadow: 0 0 40px rgba(0,229,255,0.5);
+  display: block;
+}
+.hero-title .line3 {
+  color: var(--text-dim);
+  font-size: 0.55em;
+  display: block;
+  font-weight: 400;
+  margin-top: 8px;
+  letter-spacing: -0.01em;
+}
+
+.hero-desc {
+  max-width: 600px;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 40px;
+  animation: fadeUp 0.8s 0.2s ease both;
+}
+
+.hero-desc strong { color: var(--text); font-weight: 500; }
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  animation: fadeUp 0.8s 0.3s ease both;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  padding: 16px 36px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 0 40px rgba(0,229,255,0.5), 0 0 80px rgba(0,229,255,0.2);
+  transform: translateY(-2px);
+}
+
+.btn-primary:hover::after { opacity: 1; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 16px 36px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+  border-color: rgba(0,229,255,0.4);
+  color: var(--accent);
+  background: rgba(0,229,255,0.04);
+}
+
+.hero-stats {
+  position: absolute;
+  bottom: 48px;
+  right: 48px;
+  display: flex;
+  gap: 40px;
+  animation: fadeUp 0.8s 0.4s ease both;
+}
+
+.stat-item {
+  text-align: right;
+}
+
+.stat-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── TERMINAL ANIMATION ── */
+.terminal-container {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 420px;
+  animation: fadeUp 0.8s 0.5s ease both;
+}
+
+.terminal {
+  background: rgba(11,16,23,0.95);
+  border: 1px solid rgba(0,229,255,0.15);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6), var(--glow);
+  overflow: hidden;
+}
+
+.terminal-bar {
+  background: rgba(255,255,255,0.04);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot.red { background: #ff5f57; }
+.dot.yellow { background: #febc2e; }
+.dot.green { background: #28c840; }
+
+.terminal-title {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+.terminal-body {
+  padding: 20px;
+  min-height: 200px;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.t-line { opacity: 0; animation: showLine 0.1s ease forwards; }
+.t-cmd { color: var(--green); }
+.t-path { color: var(--accent3); }
+.t-out { color: var(--text-dim); }
+.t-success { color: var(--green); }
+.t-warn { color: #ffaa00; }
+.t-error { color: var(--accent2); }
+.t-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--accent);
+  animation: blink 1s step-end infinite;
+  vertical-align: -2px;
+  margin-left: 2px;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes showLine { to { opacity: 1; } }
+
+.t-line:nth-child(1)  { animation-delay: 0.5s; }
+.t-line:nth-child(2)  { animation-delay: 1.2s; }
+.t-line:nth-child(3)  { animation-delay: 1.9s; }
+.t-line:nth-child(4)  { animation-delay: 2.6s; }
+.t-line:nth-child(5)  { animation-delay: 3.3s; }
+.t-line:nth-child(6)  { animation-delay: 4.0s; }
+.t-line:nth-child(7)  { animation-delay: 4.7s; }
+.t-line:nth-child(8)  { animation-delay: 5.4s; }
+.t-line:nth-child(9)  { animation-delay: 6.1s; }
+.t-line:nth-child(10) { animation-delay: 6.8s; }
+
+/* ── SECTIONS ── */
+section { position: relative; z-index: 1; }
+
+.section-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 48px;
+}
+
+.section-header {
+  margin-bottom: 60px;
+}
+
+.section-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 0 0 40px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.section-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.section-title span { color: var(--accent); }
+
+/* ── HOW IT WORKS ── */
+.how-it-works { background: var(--bg2); border-top: 1px solid var(--border); }
+
+.dpi-diagram {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr 60px 1fr;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 60px;
+  padding: 40px;
+  background: rgba(0,229,255,0.02);
+  border: 1px solid var(--border);
+}
+
+.dpi-node {
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.dpi-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dpi-node-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.dpi-node-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.dpi-arrow {
+  text-align: center;
+  color: var(--accent);
+  font-size: 22px;
+  position: relative;
+}
+
+.dpi-arrow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), var(--accent), var(--border));
+  z-index: 0;
+}
+
+.dpi-arrow span { position: relative; z-index: 1; }
+
+.blocked-node .dpi-icon { opacity: 0.5; }
+.blocked-node .dpi-node-title { color: var(--accent2); }
+.bypass-node .dpi-node-title { color: var(--green); }
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.tech-card {
+  background: rgba(0,229,255,0.02);
+  border: 1px solid var(--border);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.tech-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.tech-card:hover {
+  border-color: rgba(0,229,255,0.3);
+  background: rgba(0,229,255,0.04);
+  transform: translateY(-4px);
+}
+
+.tech-card:hover::before { opacity: 1; }
+
+.tech-card-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.tech-card-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.tech-card-code {
+  font-size: 10px;
+  color: var(--accent);
+  opacity: 0.7;
+  margin-bottom: 10px;
+  letter-spacing: 0.05em;
+}
+
+.tech-card p {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+/* ── STRATEGIES ── */
+.strategies { border-top: 1px solid var(--border); }
+
+.strategies-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.strategy-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 28px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+}
+
+.strategy-card:hover {
+  border-color: rgba(0,229,255,0.3);
+  box-shadow: var(--glow-sm);
+}
+
+.strategy-card.active {
+  border-color: var(--accent);
+  background: rgba(0,229,255,0.04);
+}
+
+.strategy-card.active::after {
+  content: '● ACTIVE';
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 9px;
+  color: var(--green);
+  letter-spacing: 0.1em;
+}
+
+.strategy-name {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.strategy-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.tag {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid;
+}
+
+.tag.isp { border-color: rgba(255,170,0,0.4); color: #ffaa00; }
+.tag.method { border-color: rgba(0,229,255,0.3); color: var(--accent); }
+.tag.target { border-color: rgba(0,255,136,0.3); color: var(--green); }
+
+.strategy-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+.strategy-params {
+  background: rgba(0,0,0,0.3);
+  border-left: 2px solid rgba(0,229,255,0.2);
+  padding: 12px 14px;
+  font-size: 10px;
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+.strategy-params .key { color: var(--accent3); }
+.strategy-params .val { color: var(--green); }
+
+/* ── INSTALL ── */
+.install { background: var(--bg2); border-top: 1px solid var(--border); }
+
+.install-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.step {
+  display: flex;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.step:last-child { border-bottom: none; }
+
+.step-num {
+  flex: 0 0 40px;
+  height: 40px;
+  background: rgba(0,229,255,0.06);
+  border: 1px solid rgba(0,229,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.step-content { flex: 1; }
+
+.step-title {
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.step-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.step-desc a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.step-desc code {
+  background: rgba(0,229,255,0.08);
+  padding: 1px 6px;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.install-panel {
+  position: sticky;
+  top: 100px;
+}
+
+.install-terminal {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--glow);
+}
+
+.install-terminal .terminal-bar {
+  background: rgba(255,255,255,0.03);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.install-terminal .terminal-body {
+  padding: 20px;
+  min-height: 260px;
+}
+
+.code-block {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  font-size: 11px;
+  line-height: 1.9;
+  position: relative;
+  margin-top: 20px;
+}
+
+.code-block .copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0,229,255,0.1);
+  border: 1px solid rgba(0,229,255,0.2);
+  color: var(--accent);
+  padding: 4px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+
+.code-block .copy-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.code-comment { color: var(--text-dim); }
+.code-key { color: var(--accent3); }
+.code-val { color: var(--green); }
+.code-cmd { color: var(--accent); }
+
+/* ── ADVANCED ── */
+.advanced { border-top: 1px solid var(--border); }
+
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.adv-card {
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.adv-card-header {
+  padding: 16px 20px;
+  background: rgba(0,229,255,0.04);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adv-card-header .icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.adv-card-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adv-card-body {
+  padding: 20px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+
+.adv-card-body strong { color: var(--text); font-weight: 500; }
+.adv-card-body code {
+  background: rgba(0,229,255,0.08);
+  padding: 1px 6px;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.adv-card-body ul {
+  padding-left: 16px;
+  margin-top: 8px;
+}
+
+.adv-card-body ul li {
+  margin-bottom: 4px;
+}
+
+/* ── FAQ ── */
+.faq { background: var(--bg2); border-top: 1px solid var(--border); }
+
+.faq-list { display: flex; flex-direction: column; gap: 0; }
+
+.faq-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #fff;
+  text-align: left;
+  gap: 16px;
+}
+
+.faq-q:hover { color: var(--accent); }
+
+.faq-q-icon {
+  color: var(--accent);
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: transform 0.3s;
+}
+
+.faq-item.open .faq-q-icon { transform: rotate(45deg); }
+
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+
+.faq-item.open .faq-a { max-height: 300px; }
+
+.faq-a-inner {
+  padding: 0 0 20px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+
+.faq-a-inner code {
+  background: rgba(0,229,255,0.08);
+  padding: 1px 6px;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.faq-a-inner a { color: var(--accent); text-decoration: none; }
+
+/* ── DOWNLOAD CTA ── */
+.download-cta {
+  border-top: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.download-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0,229,255,0.06) 0%, transparent 70%);
+}
+
+.cta-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 48px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+
+.cta-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(28px, 5vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fff;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+
+.cta-title span { color: var(--accent); }
+
+.cta-sub {
+  color: var(--text-dim);
+  margin-bottom: 40px;
+  font-size: 13px;
+}
+
+.cta-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  padding: 20px 48px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-download::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+}
+
+.btn-download:hover {
+  box-shadow: 0 0 60px rgba(0,229,255,0.6), 0 0 120px rgba(0,229,255,0.2);
+  transform: translateY(-3px);
+}
+
+.btn-download svg { flex-shrink: 0; }
+
+.cta-version {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-copy {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.footer-copy a { color: var(--accent); text-decoration: none; }
+
+.footer-links {
+  display: flex;
+  gap: 24px;
+}
+
+.footer-links a {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--accent); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.3); }
+
+/* ── SELECTION ── */
+::selection { background: rgba(0,229,255,0.2); color: var(--accent); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  .hero { padding: 100px 20px 60px; }
+  .terminal-container { display: none; }
+  .hero-stats { position: static; margin-top: 40px; justify-content: flex-start; }
+  .section-inner { padding: 60px 20px; }
+  .dpi-diagram { grid-template-columns: 1fr; gap: 8px; }
+  .dpi-arrow { transform: rotate(90deg); }
+  .tech-grid, .strategies-grid, .install-steps, .adv-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 16px; text-align: center; }
+  .cta-inner { padding: 60px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">zapret<span>—</span>dys</a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">Принцип</a></li>
+    <li><a href="#strategies">Стратегии</a></li>
+    <li><a href="#install">Установка</a></li>
+    <li><a href="#advanced">Для опытных</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="https://github.com/Flowseal/zapret-discord-youtube" target="_blank" class="nav-btn">
+    <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24" style="display:inline;vertical-align:-1px;margin-right:5px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>GitHub
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-orb"></div>
+  <div class="hero-orb2"></div>
+
+  <div class="hero-badge">
+    <span>DPI Bypass · Windows · Open Source</span>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="line1">Zapret</span>
+    <span class="line2">Discord &amp; YouTube</span>
+    <span class="line3">Обход блокировок без VPN. Без логов. Без компромиссов.</span>
+  </h1>
+
+  <p class="hero-desc">
+    Инструмент на базе <strong>zapret / winws</strong> для обхода DPI-фильтрации провайдеров.
+    Восстанавливает доступ к <strong>YouTube, Discord, Viber</strong> и другим сервисам напрямую,
+    без изменения IP и без передачи трафика третьим лицам.
+  </p>
+
+  <div class="hero-actions">
+    <a href="https://github.com/Flowseal/zapret-discord-youtube/releases/latest" class="btn-primary" id="hero-download">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2"/></svg>
+      Скачать последнюю версию
+    </a>
+    <a href="https://github.com/Flowseal/zapret-discord-youtube" target="_blank" class="btn-secondary">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      GitHub
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num" id="stars-count">14k+</div>
+      <div class="stat-label">GitHub Stars</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Утечек трафика</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">Windows</div>
+      <div class="stat-label">Платформа</div>
+    </div>
+  </div>
+
+  <div class="terminal-container">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+        <span class="terminal-title">cmd.exe — zapret</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-path">C:\zapret&gt;</span> <span class="t-cmd">general.bat</span></div>
+        <div class="t-line"><span class="t-out">Запуск winws.exe [DPI Bypass Mode]</span></div>
+        <div class="t-line"><span class="t-out">WinDivert driver: </span><span class="t-success">OK</span></div>
+        <div class="t-line"><span class="t-out">Загрузка hostlist: </span><span class="t-success">list-general.txt [1842 domains]</span></div>
+        <div class="t-line"><span class="t-out">IPSet filter: </span><span class="t-success">loaded [45.2k entries]</span></div>
+        <div class="t-line"><span class="t-out">Strategy: </span><span class="t-success">fake + multisplit (TCP/443)</span></div>
+        <div class="t-line"><span class="t-out">QUIC bypass: </span><span class="t-success">enabled (UDP/443)</span></div>
+        <div class="t-line"><span class="t-out">Discord Voice: </span><span class="t-success">ports 19294-19344, 50000-50100</span></div>
+        <div class="t-line"><span class="t-success">[OK] Zapret активен. Иконка в трее.</span></div>
+        <div class="t-line"><span class="t-path">C:\zapret&gt;</span> <span class="t-cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">01 / Принцип работы</div>
+      <h2 class="section-title">Как DPI блокирует — <span>и как мы его обходим</span></h2>
+    </div>
+
+    <div class="dpi-diagram reveal">
+      <div class="dpi-node blocked-node">
+        <span class="dpi-icon"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:#5a7a90"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+        <div class="dpi-node-title">Ваш ПК</div>
+        <div class="dpi-node-sub">TLS ClientHello<br>SNI: youtube.com</div>
+      </div>
+      <div class="dpi-arrow"><span>→</span></div>
+      <div class="dpi-node blocked-node">
+        <span class="dpi-icon" style="filter:none;"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent2)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v3M11 14h.01"/></svg></span>
+        <div class="dpi-node-title" style="color: var(--accent2);">DPI Провайдера</div>
+        <div class="dpi-node-sub">Читает SNI в plaintext,<br>блокирует по ТСПУ</div>
+      </div>
+      <div class="dpi-arrow"><span>→</span></div>
+      <div class="dpi-node">
+        <span class="dpi-icon"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent2)"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg></span>
+        <div class="dpi-node-title" style="color:var(--accent2);">RST / DROP</div>
+        <div class="dpi-node-sub">Соединение сброшено,<br>сайт недоступен</div>
+      </div>
+    </div>
+
+    <div class="dpi-diagram reveal" style="margin-bottom: 0;">
+      <div class="dpi-node bypass-node">
+        <span class="dpi-icon"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--green)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        <div class="dpi-node-title" style="color:var(--green);">ПК + Zapret</div>
+        <div class="dpi-node-sub">winws.exe перехватывает<br>пакеты через WinDivert</div>
+      </div>
+      <div class="dpi-arrow"><span>→</span></div>
+      <div class="dpi-node bypass-node">
+        <span class="dpi-icon"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--green)"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg></span>
+        <div class="dpi-node-title" style="color:var(--green);">DPI Провайдера</div>
+        <div class="dpi-node-sub">Видит fake-пакет<br>или разделённый TLS</div>
+      </div>
+      <div class="dpi-arrow"><span>→</span></div>
+      <div class="dpi-node bypass-node">
+        <span class="dpi-icon"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--green)"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></span>
+        <div class="dpi-node-title" style="color:var(--green);">Сервер</div>
+        <div class="dpi-node-sub">youtube.com / discord.com<br>отвечает нормально</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 60px;" class="reveal">
+      <div class="section-label" style="margin-bottom: 24px;">Технический стек</div>
+      <div class="tech-grid">
+        <div class="tech-card">
+          <div class="tech-card-icon"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></div>
+          <div class="tech-card-title">WinDivert</div>
+          <div class="tech-card-code">Kernel driver · NDIS filter</div>
+          <p>Перехватывает исходящие IP-пакеты на уровне ядра Windows до того, как они покинут сетевой стек. Позволяет winws.exe читать и модифицировать TCP/UDP пакеты без root-прав отдельного приложения.</p>
+        </div>
+        <div class="tech-card">
+          <div class="tech-card-icon"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <div class="tech-card-title">winws.exe</div>
+          <div class="tech-card-code">Port of nfqws · C</div>
+          <p>Windows-порт <code>nfqws</code> — основного движка zapret. Реализует все стратегии десинхронизации DPI: <code>fake</code>, <code>multisplit</code>, <code>disorder</code>, <code>split</code>. Работает как фоновый процесс, отображается в трее иконкой замочка.</p>
+        </div>
+        <div class="tech-card">
+          <div class="tech-card-icon"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+          <div class="tech-card-title">Hostlist / IPSet</div>
+          <div class="tech-card-code">list-general.txt · ipset-all.txt</div>
+          <p>Фильтрация по доменам и IP: обход применяется только к указанным хостам (YouTube, Discord, Google, etc.), остальной трафик идёт напрямую. Списки обновляются из репозитория командой <code>Update IPSet List</code>.</p>
+        </div>
+        <div class="tech-card">
+          <div class="tech-card-icon"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
+          <div class="tech-card-title">DPI Desync: Fake</div>
+          <div class="tech-card-code">--dpi-desync=fake</div>
+          <p>Отправляет перед настоящим TLS ClientHello поддельный пакет с TTL, который доходит до DPI, но не доходит до сервера. DPI "видит" поддельный SNI и пропускает следующий (настоящий) пакет.</p>
+        </div>
+        <div class="tech-card">
+          <div class="tech-card-icon"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="12" x2="12" y2="12"/><line x1="4" y1="16" x2="9" y2="16"/></svg></div>
+          <div class="tech-card-title">DPI Desync: Multisplit</div>
+          <div class="tech-card-code">--dpi-desync=multisplit</div>
+          <p>Разбивает TLS ClientHello на несколько TCP-сегментов с перекрывающимися sequence numbers. DPI получает неполный ClientHello и не может прочитать SNI, сервер собирает TCP-поток корректно.</p>
+        </div>
+        <div class="tech-card">
+          <div class="tech-card-icon"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+          <div class="tech-card-title">QUIC Bypass</div>
+          <div class="tech-card-code">--filter-udp=443 · HTTP/3</div>
+          <p>Обход QUIC/HTTP3 (UDP/443) для YouTube и Google: отправляет fake QUIC Initial с паттерном <code>quic_initial_www_google_com.bin</code>. Критично для Chrome/Chromium-браузеров, которые используют QUIC по умолчанию.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STRATEGIES -->
+<section class="strategies" id="strategies">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">02 / Стратегии</div>
+      <h2 class="section-title">Стратегии обхода <span>— выбери свою</span></h2>
+    </div>
+
+    <div class="strategies-grid">
+      <div class="strategy-card active reveal">
+        <div class="strategy-name">general.bat</div>
+        <div class="strategy-tags">
+          <span class="tag method">fake</span>
+          <span class="tag method">multisplit</span>
+          <span class="tag target">YouTube</span>
+          <span class="tag target">Discord</span>
+          <span class="tag target">QUIC</span>
+        </div>
+        <div class="strategy-desc">Основная стратегия. Подходит большинству провайдеров. Использует <code>fake</code> для QUIC/UDP и <code>multisplit</code> для TCP/443. Рекомендуется начинать с неё.</div>
+        <div class="strategy-params">
+          <span class="key">--dpi-desync=</span><span class="val">fake</span><br>
+          <span class="key">--dpi-desync-repeats=</span><span class="val">6</span><br>
+          <span class="key">--filter-tcp=</span><span class="val">443</span>
+        </div>
+      </div>
+
+      <div class="strategy-card reveal">
+        <div class="strategy-name">general (ALT).bat</div>
+        <div class="strategy-tags">
+          <span class="tag isp">Ростелеком</span>
+          <span class="tag isp">MТС</span>
+          <span class="tag method">disorder</span>
+          <span class="tag method">oob</span>
+        </div>
+        <div class="strategy-desc">Альтернативная стратегия с другим методом расщепления пакетов. Используйте если <code>general.bat</code> не работает. Эффективна на провайдерах с Cisco/Huawei ТСПУ.</div>
+        <div class="strategy-params">
+          <span class="key">--dpi-desync=</span><span class="val">disorder2,oob</span><br>
+          <span class="key">--dpi-desync-ttl=</span><span class="val">4</span><br>
+          <span class="key">--dpi-desync-oob-data=</span><span class="val">0x00</span>
+        </div>
+      </div>
+
+      <div class="strategy-card reveal">
+        <div class="strategy-name">general (ALT2).bat</div>
+        <div class="strategy-tags">
+          <span class="tag isp">Билайн</span>
+          <span class="tag method">multisplit</span>
+          <span class="tag method">seqovl</span>
+        </div>
+        <div class="strategy-desc">Продвинутый multisplit с перекрытием sequence numbers и fake-паттерном <code>tls_clienthello_www_google_com.bin</code>. Обходит более умные DPI-системы, анализирующие содержимое TLS Hello.</div>
+        <div class="strategy-params">
+          <span class="key">--dpi-desync=</span><span class="val">multisplit</span><br>
+          <span class="key">--dpi-desync-split-seqovl=</span><span class="val">652</span><br>
+          <span class="key">--dpi-desync-split-pos=</span><span class="val">2</span>
+        </div>
+      </div>
+
+      <div class="strategy-card reveal">
+        <div class="strategy-name">general (SIMPLE FAKE).bat</div>
+        <div class="strategy-tags">
+          <span class="tag isp">Любой</span>
+          <span class="tag method">fake only</span>
+        </div>
+        <div class="strategy-desc">Упрощённая стратегия только с <code>fake</code>-пакетами, без multisplit. Минимальная нагрузка на CPU. Подходит для слабых машин или когда другие стратегии создают проблемы с отдельными сайтами.</div>
+        <div class="strategy-params">
+          <span class="key">--dpi-desync=</span><span class="val">fake</span><br>
+          <span class="key">--dpi-desync-repeats=</span><span class="val">6</span><br>
+          <span class="key">--filter-l7=</span><span class="val">tls,http</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section class="install" id="install">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">03 / Установка</div>
+      <h2 class="section-title">Запуск за <span>5 минут</span></h2>
+    </div>
+
+    <div class="install-steps">
+      <div class="steps-list">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <div class="step-title">Скачать архив</div>
+            <div class="step-desc">Перейдите на <a href="https://github.com/Flowseal/zapret-discord-youtube/releases/latest" target="_blank">страницу релизов</a> и скачайте <code>zapret-discord-youtube-vX.X.X.zip</code></div>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <div class="step-title">Разблокировать архив</div>
+            <div class="step-desc">ПКМ по архиву → Свойства → если есть галочка «Разблокировать» → поставить → Применить → ОК</div>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <div class="step-title">Распаковать в корень диска</div>
+            <div class="step-desc">Разархивируйте в папку без пробелов и спецсимволов, например <code>C:\zapret\</code></div>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <div class="step-title">Запустить стратегию</div>
+            <div class="step-desc">Запустите <code>general.bat</code> от имени администратора. В трее появится иконка замочка — это <code>winws.exe</code>.</div>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">05</div>
+          <div class="step-content">
+            <div class="step-title">Проверить и выбрать стратегию</div>
+            <div class="step-desc">Откройте YouTube / Discord. Не работает — закройте иконку в трее и попробуйте <code>general (ALT).bat</code>. Повторяйте пока не найдёте рабочую.</div>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">06</div>
+          <div class="step-content">
+            <div class="step-title">Поставить на автозапуск</div>
+            <div class="step-desc">Запустите <code>service.bat</code> → «Install Service» → выберите нужную стратегию. Zapret будет стартовать вместе с Windows.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="install-panel reveal">
+        <div class="install-terminal">
+          <div class="terminal-bar">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+            <span>service.bat — управление сервисом</span>
+          </div>
+          <div class="terminal-body">
+            <div style="color: var(--text-dim); margin-bottom: 12px; font-size: 11px;"># Установка как Windows Service</div>
+            <div><span style="color:var(--accent3);">sc</span> <span style="color:var(--green);">create</span> zapret-general binPath= <span style="color:#ffaa00;">"C:\zapret\bin\winws.exe [args]"</span> start= auto</div>
+            <br>
+            <div style="color: var(--text-dim); font-size: 11px;"># Проверка статуса</div>
+            <div><span style="color:var(--accent3);">sc</span> <span style="color:var(--green);">query</span> zapret-general</div>
+            <br>
+            <div style="color: var(--text-dim); font-size: 11px;"># Остановить и удалить</div>
+            <div><span style="color:var(--accent3);">sc</span> <span style="color:var(--green);">stop</span> zapret-general</div>
+            <div><span style="color:var(--accent3);">sc</span> <span style="color:var(--green);">delete</span> zapret-general</div>
+            <br>
+            <div style="color: var(--text-dim); font-size: 11px;"># Windows 7 — заменить WinDivert</div>
+            <div style="color: var(--accent);">xcopy zapret-win-bundle\win7\WinDivert* bin\ /Y</div>
+          </div>
+        </div>
+
+        <div class="code-block" style="margin-top: 20px;">
+          <button class="copy-btn" onclick="copyText(this, 'sc stop zapret-general && sc delete zapret-general')">Copy</button>
+          <div style="color: var(--text-dim); font-size: 10px; margin-bottom: 8px;"># Если что-то пошло не так — полный сброс</div>
+          <div><span style="color:var(--accent3);">sc</span> stop zapret-general</div>
+          <div><span style="color:var(--accent3);">sc</span> delete zapret-general</div>
+          <div><span style="color:var(--accent3);">net</span> stop windivert <span style="color:var(--text-dim);"># на всякий</span></div>
+          <div style="margin-top: 8px; color: var(--green);"># Затем попробуйте другой general*.bat</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANCED -->
+<section class="advanced" id="advanced">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">04 / Для опытных</div>
+      <h2 class="section-title">Тонкая настройка <span>и диагностика</span></h2>
+    </div>
+
+    <div class="adv-grid">
+      <div class="adv-card reveal">
+        <div class="adv-card-header">
+          <span class="icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01M7 12v-2m0 0V8m0 2H5m2 0h2"/><circle cx="17" cy="11" r=".5" fill="currentColor"/><circle cx="19" cy="13" r=".5" fill="currentColor"/></svg></span>
+          <span class="adv-card-title">GameFilter (UDP)</span>
+        </div>
+        <div class="adv-card-body">
+          <p>Переменная <code>GameFilterUDP</code> / <code>GameFilterTCP</code> в начале BAT-файлов добавляет UDP/TCP порты для обхода в игровых клиентах. По умолчанию пустая — можно раскомментировать нужные порты:</p>
+          <ul>
+            <li><code>set GameFilterUDP=27015-27030</code> — Steam / CS2</li>
+            <li><code>set GameFilterUDP=3478-3480</code> — PlayStation Network</li>
+            <li><code>set GameFilterTCP=6881-6889</code> — BitTorrent (если нужно)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="adv-card reveal">
+        <div class="adv-card-header">
+          <span class="icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.4"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.4"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span>
+          <span class="adv-card-title">IPSet Filter — режимы</span>
+        </div>
+        <div class="adv-card-body">
+          <p>Режим фильтрации IP управляет тем, к каким адресам применяется обход:</p>
+          <ul>
+            <li><strong>none</strong> — IP-фильтрация отключена (только hostlist)</li>
+            <li><strong>loaded</strong> — обход только для IP из <code>ipset-all.txt</code></li>
+            <li><strong>any</strong> — обход для всех IP (может сломать локальные сервисы)</li>
+          </ul>
+          <p style="margin-top: 8px;">Переключается через <code>utils-zapret.sh</code> (Linux) или интерфейс трея.</p>
+        </div>
+      </div>
+
+      <div class="adv-card reveal">
+        <div class="adv-card-header">
+          <span class="icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          <span class="adv-card-title">Run Tests — проверка стратегий</span>
+        </div>
+        <div class="adv-card-body">
+          <p>Утилита в разделе «Run Tests» позволяет автоматически проверить стратегии:</p>
+          <ul>
+            <li><strong>Standard tests</strong> — проверяет <code>utils/targets.txt</code> — список целевых доменов</li>
+            <li><strong>DPI checkers</strong> — тестирует Cloudflare, Amazon и другие платформы для определения типа DPI провайдера</li>
+          </ul>
+          <p style="margin-top: 8px;">Результаты помогают выбрать оптимальную стратегию без ручного перебора.</p>
+        </div>
+      </div>
+
+      <div class="adv-card reveal">
+        <div class="adv-card-header">
+          <span class="icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+          <span class="adv-card-title">Кастомные домены</span>
+        </div>
+        <div class="adv-card-body">
+          <p>Добавьте свои домены в <code>lists/list-general-user.txt</code> — они будут обходиться наравне со встроенными. Для исключений используйте <code>lists/list-exclude-user.txt</code>.</p>
+          <p style="margin-top: 8px;">Синтаксис: по одному домену на строку, без протокола:</p>
+          <code style="display:block; margin-top: 8px; padding: 8px; background: rgba(0,0,0,0.3); color: var(--green);">example.com<br>subdomain.another.ru</code>
+        </div>
+      </div>
+
+      <div class="adv-card reveal">
+        <div class="adv-card-header">
+          <span class="icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <span class="adv-card-title">Secure DNS — обязательно</span>
+        </div>
+        <div class="adv-card-body">
+          <p>Zapret обходит только DPI по TCP/UDP — DNS-запросы остаются уязвимы. Обязательно настройте:</p>
+          <ul>
+            <li><strong>DoH</strong> (DNS-over-HTTPS) в браузере или Windows 11</li>
+            <li><strong>DNS:</strong> <code>1.1.1.1</code> (Cloudflare), <code>8.8.8.8</code> (Google)</li>
+            <li>Или используйте <code>Update Hosts File</code> для Telegram Web / Discord голосового чата</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="adv-card reveal">
+        <div class="adv-card-header">
+          <span class="icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:var(--accent)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+          <span class="adv-card-title">Run Diagnostics</span>
+        </div>
+        <div class="adv-card-body">
+          <p>Встроенный диагностический инструмент проверяет типичные причины неработоспособности:</p>
+          <ul>
+            <li>WinDivert драйвер установлен/запущен</li>
+            <li>Конфликты с другими VPN / GoodbyeDPI / Warp</li>
+            <li>Кэш Discord — очищается автоматически при диагностике</li>
+            <li>Блокировщики рекламы: YouTube борется с ними независимо от zapret</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block reveal" style="max-width: 100%;">
+      <button class="copy-btn" onclick="copyText(this, 'winws.exe --wf-tcp=443 --filter-tcp=443 --hostlist=lists/list-general.txt --dpi-desync=fake --dpi-desync-repeats=6')">Copy</button>
+      <div style="color: var(--text-dim); font-size: 10px; margin-bottom: 12px;"># Минимальная команда для ручного запуска winws.exe (пример)</div>
+      <div>
+        <span class="code-cmd">winws.exe</span>
+        <span class="code-key"> --wf-tcp=</span><span class="code-val">80,443</span>
+        <span class="code-key"> --wf-udp=</span><span class="code-val">443</span>
+        <span style="display:block; padding-left: 60px;">
+          <span class="code-key">--filter-tcp=</span><span class="code-val">443</span>
+          <span class="code-key"> --hostlist=</span><span class="code-val">"lists/list-general.txt"</span>
+        </span>
+        <span style="display:block; padding-left: 60px;">
+          <span class="code-key">--dpi-desync=</span><span class="code-val">fake</span>
+          <span class="code-key"> --dpi-desync-repeats=</span><span class="code-val">6</span>
+          <span class="code-key"> --new</span>
+        </span>
+        <span style="display:block; padding-left: 60px;">
+          <span class="code-key">--filter-udp=</span><span class="code-val">443</span>
+          <span class="code-key"> --dpi-desync=</span><span class="code-val">fake</span>
+          <span class="code-key"> --dpi-desync-fake-quic=</span><span class="code-val">"bin/quic_initial_www_google_com.bin"</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">05 / FAQ</div>
+      <h2 class="section-title">Часто задаваемые <span>вопросы</span></h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Антивирус ругается на zapret / winws.exe — это нормально?
+          <span class="faq-q-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Да, это ложное срабатывание. WinDivert драйвер и winws.exe работают с сетевыми пакетами на низком уровне — такое поведение эвристически похоже на malware для некоторых AV. Проект полностью открытый, исходники доступны на <a href="https://github.com/Flowseal/zapret-discord-youtube" target="_blank">GitHub</a>. Добавьте папку zapret в исключения антивируса.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Discord открывается, но голос/видео не работают
+          <span class="faq-q-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Discord Voice использует UDP-порты <code>19294-19344</code> и <code>50000-50100</code>. Убедитесь что запущенная стратегия включает <code>--wf-udp=443,19294-19344,50000-50100</code>. Также выполните «Update Hosts File» — это обновляет системный hosts для корректного резолвинга Discord-серверов.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Работало, но внезапно перестало
+          <span class="faq-q-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Провайдеры регулярно обновляют DPI-правила. Шаги: (1) обновите IPSet через «Update IPSet List» — там актуальные адреса YouTube/Google, (2) попробуйте другие стратегии, (3) проверьте обсуждения в <a href="https://github.com/Flowseal/zapret-discord-youtube/discussions" target="_blank">Discussions</a> — там часто есть рабочие конфиги для конкретных провайдеров.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Можно использовать одновременно с VPN?
+          <span class="faq-q-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Не рекомендуется. VPN создаёт виртуальный сетевой интерфейс, который WinDivert может не перехватывать или перехватывать неправильно. Перед запуском zapret отключите все VPN, GoodbyeDPI, Warp и аналогичные инструменты.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Windows 7 поддерживается?
+          <span class="faq-q-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Да, с ограничениями. Замените <code>WinDivert.dll</code> и <code>WinDivert64.sys</code> в папке <code>bin</code> на файлы из <code>zapret-win-bundle/win7</code>. Эти файлы совместимы с Windows 7 SP1 x64.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Передаётся ли мой трафик куда-то?
+          <span class="faq-q-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Нет. Zapret работает локально на вашем ПК — он лишь модифицирует пакеты перед отправкой провайдеру. Никакого проксирования, никаких удалённых серверов, никаких логов. Ваш реальный IP не меняется. Проверить можно в исходном коде — он открытый.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD CTA -->
+<section class="download-cta" id="download">
+  <div class="cta-inner">
+    <div class="cta-label reveal">Готов к запуску</div>
+    <h2 class="cta-title reveal">Верни доступ к <span>интернету</span></h2>
+    <p class="cta-sub reveal">Без VPN. Без регистрации. Без слежки. Только обход DPI.</p>
+    <div class="cta-buttons reveal">
+      <a href="https://github.com/Flowseal/zapret-discord-youtube/releases/latest" class="btn-download">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2"/></svg>
+        Скачать Zapret
+      </a>
+      <a href="https://github.com/Flowseal/zapret-discord-youtube" target="_blank" class="btn-secondary" style="padding: 20px 36px;">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        Исходный код
+      </a>
+    </div>
+    <div class="cta-version reveal" id="version-info">
+      Последняя версия доступна на странице Releases · GitHub: Flowseal/zapret-discord-youtube
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">
+    © 2024–2026 <a href="https://github.com/Flowseal" target="_blank">Flowseal</a> · zapret-discord-youtube ·
+    Основан на <a href="https://github.com/bol-van/zapret" target="_blank">zapret by bol-van</a>
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com/Flowseal/zapret-discord-youtube" target="_blank">GitHub</a>
+    <a href="https://github.com/Flowseal/zapret-discord-youtube/releases" target="_blank">Releases</a>
+    <a href="https://github.com/Flowseal/zapret-discord-youtube/discussions" target="_blank">Discussions</a>
+    <a href="https://github.com/Flowseal/zapret-discord-youtube/issues" target="_blank">Issues</a>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => obs.observe(el));
+
+// FAQ toggle
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// Copy button
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.style.background = 'var(--green)';
+    btn.style.color = 'var(--bg)';
+    btn.style.borderColor = 'var(--green)';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 2000);
+  });
+}
+
+// Nav scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  nav.style.borderBottomColor = window.scrollY > 60
+    ? 'rgba(0,229,255,0.2)'
+    : 'rgba(0,229,255,0.12)';
+});
+
+// Download button ripple
+document.querySelectorAll('.btn-primary, .btn-download').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const r = document.createElement('span');
+    r.style.cssText = `position:absolute;width:4px;height:4px;background:rgba(255,255,255,0.4);border-radius:50%;left:${e.offsetX}px;top:${e.offsetY}px;transform:translate(-50%,-50%) scale(0);animation:ripple .6s ease-out forwards;pointer-events:none;`;
+    this.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+  });
+});
+
+const style = document.createElement('style');
+style.textContent = `@keyframes ripple { to { transform: translate(-50%,-50%) scale(80); opacity: 0; } }`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
